@@ -1,0 +1,406 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LiftLab | Strength Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #101D2E;
+            color: white;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 48px;
+            margin-bottom: 5px;
+            color: #8AB9EF;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #B8C9DC;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background-color: #1C2D42;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #53677F;
+            border-radius: 6px;
+            box-sizing: border-box;
+            background-color: #101D2E;
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            background-color: #8AB9EF;
+            color: #101D2E;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #B4D5FA;
+        }
+
+        .result {
+            font-size: 48px;
+            font-weight: bold;
+            color: #8AB9EF;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .training-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .bar {
+            background-color: #34465C;
+            height: 10px;
+            border-radius: 10px;
+            margin-top: 8px;
+        }
+
+        .fill {
+            background-color: #8AB9EF;
+            height: 100%;
+            border-radius: 10px;
+        }
+
+        .small {
+            font-size: 13px;
+            color: #B8C9DC;
+        }
+
+        .error {
+            color: #FFAAAA;
+        }
+
+        a {
+            color: #8AB9EF;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #B8C9DC;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="scratch.html">← Back to Weightlifting</a>
+
+    <h1>LiftLab</h1>
+    <p class="subtitle">Train Smarter. Lift Stronger.</p>
+
+    <div class="card">
+
+        <h2>Strength Calculator</h2>
+
+        <label for="exercise">Select Exercise</label>
+        <select id="exercise">
+            <option>Bench Press</option>
+            <option>Squat</option>
+            <option>Deadlift</option>
+        </select>
+
+        <label for="weight">Weight Lifted (lbs)</label>
+        <input type="number" id="weight" value="225" min="1">
+
+        <label for="reps">Repetitions</label>
+        <input type="number" id="reps" value="6" min="1" max="12">
+
+        <button onclick="calculate()">Calculate Strength</button>
+
+        <p id="error" class="error" role="alert"></p>
+
+    </div>
+
+    <div class="card">
+
+        <h2 class="center">Estimated One-Rep Max</h2>
+
+        <div class="result" id="maxResult">-- lbs</div>
+
+        <p class="small center">
+            Estimated using the Epley formula.
+        </p>
+
+        <h2>Suggested Training Weights</h2>
+
+        <div class="training-row">
+            <span>Strength — 85%</span>
+            <strong id="strength">--</strong>
+        </div>
+
+        <div class="bar">
+            <div class="fill" style="width:85%"></div>
+        </div>
+
+        <div class="training-row">
+            <span>Muscle Growth — 75%</span>
+            <strong id="muscle">--</strong>
+        </div>
+
+        <div class="bar">
+            <div class="fill" style="width:75%"></div>
+        </div>
+
+        <div class="training-row">
+            <span>Endurance — 60%</span>
+            <strong id="endurance">--</strong>
+        </div>
+
+        <div class="bar">
+            <div class="fill" style="width:60%"></div>
+        </div>
+
+        <p class="small">
+            These are approximate training weights, not
+            mandatory targets. Adjust based on your ability
+            and recovery.
+        </p>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Barbell Plate Calculator</h2>
+
+        <label for="target">Target Weight (lbs)</label>
+        <input type="number" id="target" value="225" min="45" step="5">
+
+        <button onclick="calculatePlates()">Calculate Plates</button>
+
+        <p id="plateResult"></p>
+
+        <p class="small">
+            Assumes a standard 45 lb barbell.
+            Plates are listed for each side.
+        </p>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Personal Records</h2>
+
+        <p>Bench Press: <strong id="benchPR">--</strong></p>
+        <p>Squat: <strong id="squatPR">--</strong></p>
+        <p>Deadlift: <strong id="deadliftPR">--</strong></p>
+
+        <button onclick="saveRecord()">Save Estimated Personal Record</button>
+
+        <p id="recordMessage" role="status"></p>
+
+        <p class="small">
+            Records are saved in your current browser.
+        </p>
+
+    </div>
+
+    <footer>
+        LiftLab | Created for IS 201<br>
+        Strength estimates are for informational purposes.
+    </footer>
+
+</div>
+
+<script>
+
+    function getMax() {
+        let weight = Number(document.getElementById("weight").value);
+        let reps = Number(document.getElementById("reps").value);
+
+        if (!Number.isFinite(weight) || weight <= 0 ||
+            !Number.isInteger(reps) || reps < 1 || reps > 12) {
+            document.getElementById("error").textContent =
+                "Enter a positive weight and between 1 and 12 reps.";
+            return null;
+        }
+
+        document.getElementById("error").textContent = "";
+
+        if (reps === 1) {
+            return weight;
+        }
+
+        return weight * (1 + reps / 30);
+    }
+
+    function roundWeight(weight) {
+        return Math.round(weight / 5) * 5;
+    }
+
+    function calculate() {
+
+        let max = getMax();
+
+        if (max === null) {
+            document.getElementById("maxResult").textContent = "-- lbs";
+            document.getElementById("strength").textContent = "--";
+            document.getElementById("muscle").textContent = "--";
+            document.getElementById("endurance").textContent = "--";
+            return;
+        }
+
+        document.getElementById("maxResult").textContent =
+            Math.round(max) + " lbs";
+
+        document.getElementById("strength").textContent =
+            roundWeight(max * 0.85) + " lbs";
+
+        document.getElementById("muscle").textContent =
+            roundWeight(max * 0.75) + " lbs";
+
+        document.getElementById("endurance").textContent =
+            roundWeight(max * 0.60) + " lbs";
+    }
+
+    function calculatePlates() {
+
+        let target = Number(document.getElementById("target").value);
+
+        if (!Number.isFinite(target) || target < 45 ||
+            (target - 45) % 5 !== 0) {
+
+            document.getElementById("plateResult").textContent =
+                "Enter a weight of at least 45 lbs in 5 lb increments.";
+            return;
+        }
+
+        let remaining = (target - 45) / 2;
+        let plates = [45, 35, 25, 10, 5, 2.5];
+        let result = [];
+
+        for (let plate of plates) {
+
+            let count = Math.floor(remaining / plate);
+
+            if (count > 0) {
+                result.push(count + " × " + plate + " lb");
+                remaining -= count * plate;
+            }
+        }
+
+        document.getElementById("plateResult").textContent =
+            result.length > 0
+            ? "Each side: " + result.join(", ")
+            : "Empty barbell — no plates needed.";
+    }
+
+    function saveRecord() {
+
+        let max = getMax();
+
+        if (max === null) {
+            document.getElementById("recordMessage").textContent =
+                "Enter a valid lift before saving.";
+            return;
+        }
+
+        max = Math.round(max);
+
+        let exercise = document.getElementById("exercise").value;
+        let key = "LiftLab-" + exercise;
+
+        try {
+            let oldRecord = Number(localStorage.getItem(key)) || 0;
+
+            if (max > oldRecord) {
+
+                localStorage.setItem(key, max);
+
+                document.getElementById("recordMessage").textContent =
+                    "New personal record! " + max + " lbs";
+
+            } else {
+
+                document.getElementById("recordMessage").textContent =
+                    "Your previous record is " + oldRecord + " lbs.";
+            }
+
+            loadRecords();
+
+        } catch (error) {
+            document.getElementById("recordMessage").textContent =
+                "Record storage is unavailable in this browser.";
+        }
+    }
+
+    function loadRecords() {
+
+        let exercises = ["Bench Press", "Squat", "Deadlift"];
+        let ids = ["benchPR", "squatPR", "deadliftPR"];
+
+        try {
+            for (let i = 0; i < exercises.length; i++) {
+
+                let record = localStorage.getItem("LiftLab-" + exercises[i]);
+
+                document.getElementById(ids[i]).textContent =
+                    record ? record + " lbs" : "--";
+            }
+        } catch (error) {
+            document.getElementById("recordMessage").textContent =
+                "Record storage is unavailable in this browser.";
+        }
+    }
+
+    calculate();
+    calculatePlates();
+    loadRecords();
+
+</script>
+
+</body>
+</html>
